@@ -111,6 +111,15 @@ func (h *Harness) GetTimeout() int {
 	return timeout
 }
 
+// GetParallel returns the configured test parallelism for the suite.
+func (h *Harness) GetParallel() int {
+	parallel := 8
+	if h.TestSuite.Parallel > 0 {
+		parallel = h.TestSuite.Parallel
+	}
+	return parallel
+}
+
 // RunKIND starts a KIND cluster.
 func (h *Harness) RunKIND() (*rest.Config, error) {
 	if h.kind == nil {
@@ -384,9 +393,11 @@ func (h *Harness) RunTests() {
 				test.DiscoveryClient = h.DiscoveryClient
 
 				t.Run(test.Name, func(t *testing.T) {
-					// testing.T.Parallel may block, so run it before we read time for our
-					// elapsed time calculations.
-					t.Parallel()
+					if h.GetParallel() > 1 {
+						// testing.T.Parallel may block, so run it before we read time for our
+						// elapsed time calculations.
+						t.Parallel()
+					}
 
 					test.Logger = testutils.NewTestLogger(t, test.Name)
 

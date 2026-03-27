@@ -19,6 +19,14 @@ func TestGetTimeout(t *testing.T) {
 	assert.Equal(t, 45, h.GetTimeout())
 }
 
+func TestGetParallel(t *testing.T) {
+	h := Harness{}
+	assert.Equal(t, 8, h.GetParallel())
+
+	h.TestSuite.Parallel = 3
+	assert.Equal(t, 3, h.GetParallel())
+}
+
 func TestGetReportName(t *testing.T) {
 	h := Harness{}
 	assert.Equal(t, "kuttl-report", h.reportName())
