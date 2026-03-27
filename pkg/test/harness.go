@@ -111,6 +111,15 @@ func (h *Harness) GetTimeout() int {
 	return timeout
 }
 
+// GetParallel returns the configured test parallelism for the suite.
+func (h *Harness) GetParallel() int {
+	parallel := 8
+	if h.TestSuite.Parallel > 0 {
+		parallel = h.TestSuite.Parallel
+	}
+	return parallel
+}
+
 // RunKIND starts a KIND cluster.
 func (h *Harness) RunKIND() (*rest.Config, error) {
 	if h.kind == nil {
@@ -362,6 +371,11 @@ func (h *Harness) RunTests() {
 	h.T.Log("running tests")
 
 	testDirs := h.testPreProcessing()
+	parallel := h.GetParallel()
+	var parallelGate chan struct{}
+	if parallel > 1 {
+		parallelGate = make(chan struct{}, parallel)
+	}
 
 	//todo: testsuite + testsuites (extend case to have what we need (need testdir here)
 	// TestSuite is a TestSuiteCollection and should be renamed for v1beta2
@@ -383,10 +397,19 @@ func (h *Harness) RunTests() {
 				test.Client = h.Client
 				test.DiscoveryClient = h.DiscoveryClient
 
+				if parallelGate != nil {
+					parallelGate <- struct{}{}
+				}
+
 				t.Run(test.Name, func(t *testing.T) {
-					// testing.T.Parallel may block, so run it before we read time for our
-					// elapsed time calculations.
-					t.Parallel()
+					if parallelGate != nil {
+						t.Cleanup(func() {
+							<-parallelGate
+						})
+						// testing.T.Parallel may block, so run it before we read time for our
+						// elapsed time calculations.
+						t.Parallel()
+					}
 
 					test.Logger = testutils.NewTestLogger(t, test.Name)
 
