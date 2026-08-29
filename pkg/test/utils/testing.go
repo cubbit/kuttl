@@ -68,6 +68,10 @@ func (testDeps) MatchString(pat, str string) (result bool, err error) {
 	return matchRe.MatchString(str), nil
 }
 
+func (testDeps) ModulePath() string {
+	return ""
+}
+
 func (testDeps) SetPanicOnExit0(bool) {}
 
 func (testDeps) StartCPUProfile(w io.Writer) error {
