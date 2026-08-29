@@ -2,14 +2,12 @@ package utils
 
 import (
 	"context"
-	"io"
 
-	volumetypes "github.com/docker/docker/api/types/volume"
+	"github.com/moby/moby/client"
 )
 
 // DockerClient is a wrapper interface for the Docker library to support unit testing.
 type DockerClient interface {
-	NegotiateAPIVersion(context.Context)
-	VolumeCreate(context.Context, volumetypes.CreateOptions) (volumetypes.Volume, error)
-	ImageSave(context.Context, []string) (io.ReadCloser, error)
+	VolumeCreate(ctx context.Context, options client.VolumeCreateOptions) (client.VolumeCreateResult, error)
+	ImageSave(ctx context.Context, images []string, opts ...client.ImageSaveOption) (client.ImageSaveResult, error)
 }
